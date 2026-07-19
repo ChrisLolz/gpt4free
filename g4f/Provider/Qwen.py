@@ -548,10 +548,9 @@ class Qwen(AsyncGeneratorProvider, ProviderModelMixin):
                                     thinking_started = True
                                 elif phase == "answer" and thinking_started:
                                     thinking_started = False
-                                elif phase == "image_gen" and status == "typing":
-                                    yield ImageResponse(content, prompt, extra)
-                                    continue
-                                elif phase == "image_gen" and status == "finished":
+                                elif "image" in phase and status == "finished":
+                                    url = extra['image_list'][0]['image']
+                                    yield ImageResponse(url, prompt)
                                     yield FinishReason("stop")
                                 if content:
                                     yield Reasoning(content) if thinking_started else content
